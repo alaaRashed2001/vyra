@@ -10,5 +10,3 @@ Future<void> main() async {
   Bloc.observer = AppBlocObserver();
   runApp(const VyraApp());
 }
-
-

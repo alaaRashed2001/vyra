@@ -77,6 +77,7 @@ class GithubAuthProvider implements AuthProvider {
       'GitHub Sign-In is not configured',
     );
   }
+
   @override
   Future<void> signOut() async {
     // GitHub OAuth has no client-side session to revoke from Fake Store.

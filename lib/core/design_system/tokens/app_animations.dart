@@ -8,6 +8,7 @@ class AppAnimations {
   static const Duration medium = Duration(milliseconds: 280);
   static const Duration slow = Duration(milliseconds: 420);
   static const Duration reveal = Duration(milliseconds: 560);
+  static const Duration fly = Duration(milliseconds: 650);
 
   static const Curve standard = Curves.easeOutCubic;
   static const Curve emphasized = Curves.easeOutBack;

@@ -19,10 +19,16 @@ class SimulatedCheckoutProcessor implements CheckoutProcessor {
       return Left(ValidationFailure(shippingError));
     }
 
+    final paymentError = request.payment.validationMessage();
+    if (paymentError != null) {
+      return Left(ValidationFailure(paymentError));
+    }
+
     return Right(
       CheckoutOrder(
         reference: 'VYRA-${DateTime.now().millisecondsSinceEpoch}',
         shipping: request.shipping,
+        paymentLabel: request.payment.maskedLabel,
         lines: request.snapshot.lines,
         totals: request.snapshot.totals,
         placedAt: DateTime.now(),

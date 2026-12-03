@@ -5,9 +5,7 @@ import 'package:vyra/core/widgets/feature_placeholder_page.dart';
 void main() {
   testWidgets('foundation placeholder renders', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FeaturePlaceholderPage(title: 'Vyra'),
-      ),
+      const MaterialApp(home: FeaturePlaceholderPage(title: 'Vyra')),
     );
 
     expect(find.text('Vyra'), findsOneWidget);

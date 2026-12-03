@@ -24,7 +24,7 @@ class CheckoutSuccessStep extends StatelessWidget {
       child: Column(
         children: [
           const CheckoutStepHeader(
-            stepIndex: 3,
+            stepIndex: 4,
             title: 'Order confirmed',
             subtitle: 'Demo only — nothing was charged.',
           ),

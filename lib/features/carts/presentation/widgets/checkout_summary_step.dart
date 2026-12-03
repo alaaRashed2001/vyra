@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vyra/core/design_system/theme_data/theme_extension.dart';
 import 'package:vyra/core/extension/text_style_extension.dart';
 import 'package:vyra/features/carts/domain/entities/cart_snapshot.dart';
+import 'package:vyra/features/carts/domain/entities/payment_info.dart';
 import 'package:vyra/features/carts/domain/entities/shipping_info.dart';
 import 'package:vyra/features/carts/presentation/widgets/cart_totals_card.dart';
 import 'package:vyra/features/carts/presentation/widgets/checkout_chrome.dart';
@@ -11,10 +12,12 @@ class CheckoutSummaryStep extends StatelessWidget {
     super.key,
     required this.snapshot,
     required this.shipping,
+    required this.payment,
   });
 
   final CartSnapshot snapshot;
   final ShippingInfo shipping;
+  final PaymentInfo payment;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +25,9 @@ class CheckoutSummaryStep extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         const CheckoutStepHeader(
-          stepIndex: 2,
+          stepIndex: 3,
           title: 'Order summary',
-          subtitle: 'This is a simulated checkout. No payment will be taken.',
+          subtitle: 'This is a simulated checkout. Your card is never charged.',
         ),
         const SizedBox(height: 20),
         _Card(
@@ -43,6 +46,17 @@ class CheckoutSummaryStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        const SizedBox(height: 12),
+        _Card(
+          title: 'Pay with',
+          child: Text(
+            '${payment.maskedLabel}\n${payment.cardHolderName}',
+            style: context.font16Regular?.copyWith(
+              color: context.colors.textPrimaryColor,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         CartTotalsCard(totals: snapshot.totals),
         const SizedBox(height: 12),
         Container(
@@ -52,7 +66,7 @@ class CheckoutSummaryStep extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(
-            'Placing this order only creates a local demo confirmation and clears your cart. Fake Store has no checkout or payment API.',
+            'Placing this order only creates a local demo confirmation and clears your cart and discards your card details. Fake Store has no checkout or payment API.',
             style: context.font14Regular?.copyWith(
               color: context.colors.textSecondaryColor,
             ),

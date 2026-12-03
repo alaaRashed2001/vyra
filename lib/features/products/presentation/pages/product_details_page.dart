@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vyra/core/design_system/theme_data/theme_extension.dart';
+import 'package:vyra/core/design_system/tokens/app_radius.dart';
 import 'package:vyra/core/design_system/tokens/app_spacing.dart';
 import 'package:vyra/core/design_system/widgets/app_button.dart';
+import 'package:vyra/core/design_system/widgets/app_badge.dart';
 import 'package:vyra/core/design_system/widgets/app_card.dart';
+import 'package:vyra/core/design_system/widgets/app_double_tap_like.dart';
+import 'package:vyra/core/design_system/widgets/app_fly_to_cart.dart';
 import 'package:vyra/core/design_system/widgets/app_haptics.dart';
 import 'package:vyra/core/extension/navigation.dart';
 import 'package:vyra/core/extension/text_style_extension.dart';
 import 'package:vyra/core/routing/routes.dart';
+import 'package:vyra/core/routing/shell_tab.dart';
 import 'package:vyra/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:vyra/features/auth/presentation/cubit/auth_state.dart';
 import 'package:vyra/features/auth/presentation/login_args.dart';
 import 'package:vyra/features/carts/presentation/cubit/cart_cubit.dart';
+import 'package:vyra/features/carts/presentation/cubit/cart_state.dart';
+import 'package:vyra/features/home/presentation/navigation/app_navigator.dart';
 import 'package:vyra/features/products/domain/entities/product.dart';
+import 'package:vyra/features/products/presentation/cubit/favorites_cubit.dart';
 import 'package:vyra/features/products/presentation/cubit/product_details_cubit.dart';
 import 'package:vyra/features/products/presentation/cubit/product_details_state.dart';
 import 'package:vyra/features/products/presentation/widgets/product_favorite_button.dart';
@@ -20,11 +28,23 @@ import 'package:vyra/features/products/presentation/widgets/product_feedback.dar
 import 'package:vyra/features/products/presentation/widgets/product_formatters.dart';
 import 'package:vyra/features/products/presentation/widgets/product_network_image.dart';
 
-class ProductDetailsPage extends StatelessWidget {
+class ProductDetailsPage extends StatefulWidget {
   const ProductDetailsPage({super.key, required this.productId, this.preview});
 
   final int productId;
   final Product? preview;
+
+  @override
+  State<ProductDetailsPage> createState() => _ProductDetailsPageState();
+}
+
+class _ProductDetailsPageState extends State<ProductDetailsPage> {
+  // Fly-to-cart endpoints: the product image and the app-bar cart icon.
+  final _imageKey = GlobalKey();
+  final _cartKey = GlobalKey();
+
+  int get productId => widget.productId;
+  Product? get preview => widget.preview;
 
   @override
   Widget build(BuildContext context) {
@@ -45,24 +65,31 @@ class ProductDetailsPage extends StatelessWidget {
             );
           },
         ),
-        actions: [ProductFavoriteButton(productId: productId)],
+        actions: [
+          ProductFavoriteButton(productId: productId),
+          _CartAction(iconKey: _cartKey),
+        ],
       ),
       body: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
         builder: (context, state) {
           return switch (state) {
             ProductDetailsInitial() => _DetailsContent(
+              imageKey: _imageKey,
               product: preview,
               isLoading: true,
             ),
             ProductDetailsLoading(:final preview) => _DetailsContent(
+              imageKey: _imageKey,
               product: preview ?? this.preview,
               isLoading: true,
             ),
             ProductDetailsLoaded(:final product) => _DetailsContent(
+              imageKey: _imageKey,
               product: product,
             ),
             ProductDetailsFailure(:final failure, :final preview) =>
               _DetailsContent(
+                imageKey: _imageKey,
                 product: preview ?? this.preview,
                 errorMessage: failure.message,
                 onRetry: () => context.read<ProductDetailsCubit>().retry(
@@ -79,7 +106,11 @@ class ProductDetailsPage extends StatelessWidget {
               if (state is! ProductDetailsLoaded) {
                 return const SizedBox.shrink();
               }
-              return _AddToCartBar(product: state.product);
+              return _AddToCartBar(
+                product: state.product,
+                imageKey: _imageKey,
+                cartKey: _cartKey,
+              );
             },
           ),
     );
@@ -88,12 +119,14 @@ class ProductDetailsPage extends StatelessWidget {
 
 class _DetailsContent extends StatelessWidget {
   const _DetailsContent({
+    required this.imageKey,
     this.product,
     this.isLoading = false,
     this.errorMessage,
     this.onRetry,
   });
 
+  final GlobalKey imageKey;
   final Product? product;
   final bool isLoading;
   final String? errorMessage;
@@ -119,11 +152,20 @@ class _DetailsContent extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             child: ClipRRect(
               borderRadius: context.cardRadius,
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: ProductNetworkImage(
-                  imageUrl: product!.image,
-                  productId: product!.id,
+              child: AppDoubleTapLike(
+                onLike: () {
+                  AppHaptics.medium();
+                  context.read<FavoritesCubit>().like(product!.id);
+                },
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: KeyedSubtree(
+                    key: imageKey,
+                    child: ProductNetworkImage(
+                      imageUrl: product!.image,
+                      productId: product!.id,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -204,10 +246,44 @@ class _ProductDetailsBody extends StatelessWidget {
   }
 }
 
+class _CartAction extends StatelessWidget {
+  const _CartAction({required this.iconKey});
+
+  final GlobalKey iconKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CartCubit, CartState>(
+      builder: (context, state) {
+        final count = state is CartLoaded
+            ? state.snapshot.totals.totalItems
+            : 0;
+        return IconButton(
+          tooltip: 'Cart',
+          onPressed: () => AppNavigator.openTab(context, ShellTab.cart),
+          icon: AppCartBump(
+            count: count,
+            child: AppCountBadge(
+              count: count,
+              child: Icon(Icons.shopping_bag_outlined, key: iconKey),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _AddToCartBar extends StatelessWidget {
-  const _AddToCartBar({required this.product});
+  const _AddToCartBar({
+    required this.product,
+    required this.imageKey,
+    required this.cartKey,
+  });
 
   final Product product;
+  final GlobalKey imageKey;
+  final GlobalKey cartKey;
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +313,24 @@ class _AddToCartBar extends StatelessWidget {
               return AppAddToCartButton(
                 onPressed: () async {
                   AppHaptics.medium();
-                  await context.read<CartCubit>().addProduct(
+                  final cart = context.read<CartCubit>();
+                  // The count (and its bump) changes only once the item lands.
+                  await AppFlyToCart.launch(
+                    context,
+                    from: imageKey,
+                    to: cartKey,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: ColoredBox(
+                        color: context.colors.surfaceMutedColor,
+                        child: Image.network(
+                          product.image,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  );
+                  await cart.addProduct(
                     product,
                     userId: auth.session.userId ?? 0,
                   );

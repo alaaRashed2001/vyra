@@ -6,6 +6,7 @@ import 'package:vyra/core/extension/navigation.dart';
 import 'package:vyra/features/carts/presentation/cubit/cart_cubit.dart';
 import 'package:vyra/features/carts/presentation/cubit/checkout_cubit.dart';
 import 'package:vyra/features/carts/presentation/cubit/checkout_state.dart';
+import 'package:vyra/features/carts/presentation/widgets/checkout_payment_step.dart';
 import 'package:vyra/features/carts/presentation/widgets/checkout_review_step.dart';
 import 'package:vyra/features/carts/presentation/widgets/checkout_shipping_step.dart';
 import 'package:vyra/features/carts/presentation/widgets/checkout_success_step.dart';
@@ -70,9 +71,15 @@ class CheckoutPage extends StatelessWidget {
                         isPrefilling: state.isPrefilling,
                         onChanged: context.read<CheckoutCubit>().updateShipping,
                       ),
+                      CheckoutStep.payment => CheckoutPaymentStep(
+                        payment: state.payment,
+                        fieldError: state.fieldError,
+                        onChanged: context.read<CheckoutCubit>().updatePayment,
+                      ),
                       CheckoutStep.summary => CheckoutSummaryStep(
                         snapshot: state.snapshot,
                         shipping: state.shipping,
+                        payment: state.payment,
                       ),
                       CheckoutStep.success => CheckoutSuccessStep(
                         order: state.order!,

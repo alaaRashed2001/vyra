@@ -152,42 +152,42 @@ class _LoginPageState extends State<LoginPage> {
                       : () => _continue(widget.args.redirectRoute),
                 ),
               ],
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                'Or continue with',
-                textAlign: TextAlign.center,
-                style: context.overline,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppButton.secondary(
-                label: 'Google',
-                icon: Icons.g_mobiledata,
-                onPressed: loading
-                    ? null
-                    : () => context.read<AuthCubit>().loginWithProvider(
-                        AuthProviderType.google,
-                      ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppButton.secondary(
-                label: 'Facebook',
-                icon: Icons.facebook,
-                onPressed: loading
-                    ? null
-                    : () => context.read<AuthCubit>().loginWithProvider(
-                        AuthProviderType.facebook,
-                      ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppButton.secondary(
-                label: 'GitHub',
-                icon: Icons.code,
-                onPressed: loading
-                    ? null
-                    : () => context.read<AuthCubit>().loginWithProvider(
-                        AuthProviderType.github,
-                      ),
-              ),
+              // const SizedBox(height: AppSpacing.xl),
+              // Text(
+              //   'Or continue with',
+              //   textAlign: TextAlign.center,
+              //   style: context.overline,
+              // ),
+              // const SizedBox(height: AppSpacing.md),
+              // AppButton.secondary(
+              //   label: 'Google',
+              //   icon: Icons.g_mobiledata,
+              //   onPressed: loading
+              //       ? null
+              //       : () => context.read<AuthCubit>().loginWithProvider(
+              //           AuthProviderType.google,
+              //         ),
+              // ),
+              // const SizedBox(height: AppSpacing.sm),
+              // AppButton.secondary(
+              //   label: 'Facebook',
+              //   icon: Icons.facebook,
+              //   onPressed: loading
+              //       ? null
+              //       : () => context.read<AuthCubit>().loginWithProvider(
+              //           AuthProviderType.facebook,
+              //         ),
+              // ),
+              // const SizedBox(height: AppSpacing.sm),
+              // AppButton.secondary(
+              //   label: 'GitHub',
+              //   icon: Icons.code,
+              //   onPressed: loading
+              //       ? null
+              //       : () => context.read<AuthCubit>().loginWithProvider(
+              //           AuthProviderType.github,
+              //         ),
+              // ),
             ],
           ),
         );

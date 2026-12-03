@@ -30,6 +30,15 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     return _pending;
   }
 
+  /// Idempotent like (double-tap): checked inside the queue so rapid taps
+  /// can never flip a like back off.
+  Future<void> like(int productId) {
+    _pending = _pending.catchError((_) {}).then((_) async {
+      if (!state.isFavorite(productId)) await _toggle(productId);
+    });
+    return _pending;
+  }
+
   Future<void> _toggle(int productId) async {
     if (isClosed) return;
     final previous = state.ids;

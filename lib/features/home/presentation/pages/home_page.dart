@@ -9,7 +9,6 @@ import 'package:vyra/core/design_system/widgets/app_feedback.dart';
 import 'package:vyra/core/design_system/widgets/app_page_body.dart';
 import 'package:vyra/core/error/failures.dart';
 import 'package:vyra/core/extension/text_style_extension.dart';
-import 'package:vyra/core/routing/shell_tab.dart';
 import 'package:vyra/core/widgets/app_shimmer.dart';
 import 'package:vyra/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:vyra/features/auth/presentation/cubit/auth_state.dart';
@@ -17,6 +16,8 @@ import 'package:vyra/features/carts/presentation/cubit/cart_cubit.dart';
 import 'package:vyra/features/carts/presentation/cubit/cart_state.dart';
 import 'package:vyra/features/home/presentation/cubit/home_cubit.dart';
 import 'package:vyra/features/home/presentation/cubit/home_state.dart';
+import 'package:vyra/features/home/presentation/cubit/shell_cubit.dart';
+import 'package:vyra/features/home/presentation/widgets/home_tour.dart';
 import 'package:vyra/features/home/presentation/navigation/app_navigator.dart';
 import 'package:vyra/features/products/presentation/cubit/favorites_cubit.dart';
 import 'package:vyra/features/products/presentation/cubit/favorites_state.dart';
@@ -60,10 +61,37 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _HomeBody extends StatelessWidget {
+class _HomeBody extends StatefulWidget {
   const _HomeBody({required this.state});
 
   final HomeLoaded state;
+
+  @override
+  State<_HomeBody> createState() => _HomeBodyState();
+}
+
+class _HomeBodyState extends State<_HomeBody> {
+  final _tour = HomeTour();
+
+  HomeLoaded get state => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _tour.register();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The shell builds every tab; only tour the one the user is on.
+      if (context.read<ShellCubit>().state != ShellTab.home) return;
+      _tour.startIfFirstLaunch();
+    });
+  }
+
+  @override
+  void dispose() {
+    _tour.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,12 +136,17 @@ class _HomeBody extends StatelessWidget {
                       final count = cartState is CartLoaded
                           ? cartState.snapshot.totals.totalItems
                           : 0;
-                      return AppIconButton(
-                        icon: Icons.shopping_bag_outlined,
-                        tooltip: 'Cart',
-                        onPressed: () =>
-                            AppNavigator.openTab(context, ShellTab.cart),
-                        badgeCount: count,
+                      return TourStep(
+                        tourKey: _tour.cart,
+                        title: 'Your cart',
+                        description: 'Everything you add lands here.',
+                        child: AppIconButton(
+                          icon: Icons.shopping_bag_outlined,
+                          tooltip: 'Cart',
+                          onPressed: () =>
+                              AppNavigator.openTab(context, ShellTab.cart),
+                          badgeCount: count,
+                        ),
                       );
                     },
                   ),
@@ -129,8 +162,13 @@ class _HomeBody extends StatelessWidget {
                 AppSpacing.page,
                 AppSpacing.md,
               ),
-              child: ProductSearchField(
-                onChanged: context.read<HomeCubit>().search,
+              child: TourStep(
+                tourKey: _tour.search,
+                title: 'Search',
+                description: 'Find any product instantly.',
+                child: ProductSearchField(
+                  onChanged: context.read<HomeCubit>().search,
+                ),
               ),
             ),
           ),
@@ -163,38 +201,49 @@ class _HomeBody extends StatelessWidget {
           else ...[
             if (catalog.categories.isNotEmpty)
               SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 118,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.page,
+                child: TourStep(
+                  tourKey: _tour.categories,
+                  title: 'Categories',
+                  description: 'Jump straight into a category.',
+                  child: SizedBox(
+                    height: 118,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.page,
+                      ),
+                      itemCount: catalog.categories.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: AppSpacing.sm),
+                      itemBuilder: (context, index) {
+                        final category = catalog.categories[index];
+                        return AppCategoryCard(
+                          label: category,
+                          icon: CategoryVisuals.iconFor(category),
+                          onTap: () => AppNavigator.openTab(
+                            context,
+                            ShellTab.products,
+                            category: category,
+                          ),
+                        );
+                      },
                     ),
-                    itemCount: catalog.categories.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: AppSpacing.sm),
-                    itemBuilder: (context, index) {
-                      final category = catalog.categories[index];
-                      return AppCategoryCard(
-                        label: category,
-                        icon: CategoryVisuals.iconFor(category),
-                        onTap: () => AppNavigator.openTab(
-                          context,
-                          ShellTab.products,
-                          category: category,
-                        ),
-                      );
-                    },
                   ),
                 ),
               ),
             SliverToBoxAdapter(
-              child: ProductHorizontalSection(
-                title: 'Featured',
-                subtitle: 'From the live catalog',
-                products: catalog.featured,
-                onSeeAll: () =>
-                    AppNavigator.openTab(context, ShellTab.products),
+              child: TourStep(
+                tourKey: _tour.featured,
+                title: 'Featured picks',
+                description:
+                    'Tap a product to open it. Double-tap its photo to like it.',
+                child: ProductHorizontalSection(
+                  title: 'Featured',
+                  subtitle: 'From the live catalog',
+                  products: catalog.featured,
+                  onSeeAll: () =>
+                      AppNavigator.openTab(context, ShellTab.products),
+                ),
               ),
             ),
             SliverToBoxAdapter(

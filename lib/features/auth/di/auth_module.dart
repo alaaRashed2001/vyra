@@ -49,7 +49,7 @@ void registerAuthDependencies(GetIt sl) {
       () => AuthProviderRegistry([
         sl<CredentialsAuthProvider>(),
         sl<GoogleAuthProvider>(),
-      //  sl<FacebookAuthProvider>(),
+        //  sl<FacebookAuthProvider>(),
         sl<GithubAuthProvider>(),
       ]),
     )

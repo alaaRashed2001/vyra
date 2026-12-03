@@ -90,13 +90,13 @@ class CheckoutStepHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          children: List.generate(4, (index) {
+          children: List.generate(5, (index) {
             final selected = index <= stepIndex;
             return Expanded(
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 240),
                 height: 4,
-                margin: EdgeInsets.only(right: index == 3 ? 0 : 6),
+                margin: EdgeInsets.only(right: index == 4 ? 0 : 6),
                 decoration: BoxDecoration(
                   color: selected
                       ? context.colors.primaryColor

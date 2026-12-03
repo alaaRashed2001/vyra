@@ -15,4 +15,5 @@ class StorageKeys {
   static const String recentlyViewedProductIds = 'recently_viewed_product_ids';
   static const String localProfilePrefix = 'local_profile_';
   static const String onboardingCompleted = 'onboarding_completed';
+  static const String homeTourCompleted = 'home_tour_completed';
 }
