@@ -40,96 +40,135 @@ class AppTypography {
   static TextTheme textTheme({
     required Color primary,
     required Color secondary,
+    bool arabic = false,
   }) {
+    // Plus Jakarta Sans / Fraunces have no Arabic glyphs, and letter spacing
+    // breaks Arabic letter joining: use Cairo at zero tracking instead.
+    TextStyle sans({
+      required double size,
+      required FontWeight weight,
+      required double height,
+      required Color color,
+      double letterSpacing = 0,
+    }) => arabic
+        ? GoogleFonts.cairo(
+            fontSize: size,
+            fontWeight: weight,
+            height: (height + 4) / size,
+            color: color,
+          )
+        : _sans(
+            size: size,
+            weight: weight,
+            height: height,
+            color: color,
+            letterSpacing: letterSpacing,
+          );
+    TextStyle display({
+      required double size,
+      required FontWeight weight,
+      required double height,
+      required Color color,
+      double letterSpacing = -0.4,
+    }) => arabic
+        ? sans(size: size, weight: weight, height: height, color: color)
+        : _display(
+            size: size,
+            weight: weight,
+            height: height,
+            color: color,
+            letterSpacing: letterSpacing,
+          );
+
     return TextTheme(
-      displayLarge: _display(
+      displayLarge: display(
         size: 34,
         weight: FontWeightHelper.semiBold,
         height: 40,
         color: primary,
       ),
-      displayMedium: _display(
+      displayMedium: display(
         size: 34,
         weight: FontWeightHelper.regular,
         height: 40,
         color: primary,
       ),
-      displaySmall: _display(
+      displaySmall: display(
         size: 28,
         weight: FontWeightHelper.semiBold,
         height: 34,
         color: primary,
       ),
-      headlineLarge: _display(
+      headlineLarge: display(
         size: 28,
         weight: FontWeightHelper.regular,
         height: 34,
         color: primary,
       ),
-      headlineMedium: _display(
+      headlineMedium: display(
         size: 26,
         weight: FontWeightHelper.semiBold,
         height: 32,
         color: primary,
       ),
-      headlineSmall: _sans(
+      headlineSmall: sans(
         size: 22,
         weight: FontWeightHelper.semiBold,
         height: 28,
         color: primary,
         letterSpacing: -0.2,
       ),
-      titleLarge: _display(
+      titleLarge: display(
         size: 22,
         weight: FontWeightHelper.semiBold,
         height: 28,
         color: primary,
       ),
-      titleMedium: _sans(
+      titleMedium: sans(
         size: 18,
         weight: FontWeightHelper.semiBold,
         height: 24,
         color: primary,
       ),
-      titleSmall: _sans(
+      titleSmall: sans(
         size: 16,
         weight: FontWeightHelper.semiBold,
         height: 22,
         color: primary,
       ),
-      bodyLarge: _sans(
+      bodyLarge: sans(
         size: 16,
         weight: FontWeightHelper.regular,
         height: 24,
         color: primary,
       ),
-      bodyMedium: _sans(
+      bodyMedium: sans(
         size: 14,
         weight: FontWeightHelper.medium,
         height: 20,
         color: primary,
       ),
-      bodySmall: _sans(
+      bodySmall: sans(
         size: 14,
         weight: FontWeightHelper.regular,
         height: 20,
         color: secondary,
       ),
-      labelLarge: _sans(
+      labelLarge: sans(
         size: 13,
         weight: FontWeightHelper.semiBold,
         height: 18,
         color: primary,
         letterSpacing: 0.2,
       ),
-      labelMedium: _sans(
+      labelMedium: sans(
         size: 12,
         weight: FontWeightHelper.medium,
         height: 16,
         color: secondary,
         letterSpacing: 0.4,
       ),
-      labelSmall: _sans(
+      labelSmall: sans(
         size: 11,
         weight: FontWeightHelper.semiBold,
         height: 14,

@@ -96,7 +96,7 @@ class CheckoutStepHeader extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 240),
                 height: 4,
-                margin: EdgeInsets.only(right: index == 4 ? 0 : 6),
+                margin: EdgeInsetsDirectional.only(end: index == 4 ? 0 : 6),
                 decoration: BoxDecoration(
                   color: selected
                       ? context.colors.primaryColor

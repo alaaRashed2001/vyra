@@ -6,18 +6,25 @@ import 'package:vyra/core/design_system/font_weight/font_weight_helper.dart';
 import 'package:vyra/core/design_system/tokens/app_radius.dart';
 import 'package:vyra/core/design_system/tokens/app_spacing.dart';
 import 'package:vyra/core/design_system/typography/app_typography.dart';
+import 'package:vyra/core/extension/opacity_of_color.dart';
 
 class AppTheme {
-  static ThemeData get lightTheme =>
-      _build(AppColorLight.colors, Brightness.light);
+  static ThemeData get lightTheme => light();
 
-  static ThemeData get darkTheme =>
-      _build(AppColorDark.colors, Brightness.dark);
+  static ThemeData get darkTheme => dark();
 
-  static ThemeData _build(AppColors colors, Brightness brightness) {
+  /// [arabic] swaps in an Arabic-capable typeface (see [AppTypography]).
+  static ThemeData light({bool arabic = false}) =>
+      _build(AppColorLight.colors, Brightness.light, arabic);
+
+  static ThemeData dark({bool arabic = false}) =>
+      _build(AppColorDark.colors, Brightness.dark, arabic);
+
+  static ThemeData _build(AppColors colors, Brightness brightness, bool arabic) {
     final textTheme = AppTypography.textTheme(
       primary: colors.textPrimaryColor,
       secondary: colors.textSecondaryColor,
+      arabic: arabic,
     );
 
     return ThemeData(
@@ -63,7 +70,8 @@ class AppTheme {
         elevation: 0,
         height: 72,
         backgroundColor: colors.cardColor,
-        indicatorColor: colors.surfaceMutedColor,
+        indicatorColor: colors.accentColor.changeOpacity(0.22),
+        indicatorShape: RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return textTheme.labelMedium?.copyWith(
@@ -97,10 +105,16 @@ class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.cardColor,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.cardColor,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: colors.borderColor,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppRadius.xl),
@@ -151,7 +165,12 @@ class AppTheme {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.md,
         ),
-        hintStyle: textTheme.bodySmall,
+        hintStyle: textTheme.bodySmall?.copyWith(
+          color: colors.textSecondaryColor.changeOpacity(0.8),
+        ),
+        errorStyle: textTheme.labelMedium?.copyWith(
+          color: colors.inputErrorBorderColor,
+        ),
         labelStyle: textTheme.bodySmall,
         prefixIconColor: colors.textSecondaryColor,
         suffixIconColor: colors.textSecondaryColor,
@@ -167,7 +186,7 @@ class AppTheme {
           borderRadius: AppRadius.mdAll,
           borderSide: BorderSide(
             color: colors.inputFocusedBorderColor,
-            width: 1.4,
+            width: 1.6,
           ),
         ),
         errorBorder: OutlineInputBorder(
@@ -176,8 +195,13 @@ class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: AppRadius.mdAll,
-          borderSide: BorderSide(color: colors.inputErrorBorderColor),
+          borderSide: BorderSide(color: colors.inputErrorBorderColor, width: 1.6),
         ),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.accentColor,
+        selectionColor: colors.accentColor.changeOpacity(0.3),
+        selectionHandleColor: colors.accentColor,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.primaryColor,

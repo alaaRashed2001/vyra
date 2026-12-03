@@ -26,7 +26,8 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colors.cardColor,
         borderRadius: AppRadius.mdAll,
-        border: elevated ? null : Border.all(color: context.colors.borderColor),
+        // Hairline on every card: shadows alone vanish on the dark surface.
+        border: Border.all(color: context.colors.borderColor),
         boxShadow: elevated ? AppShadows.soft(context.colors) : null,
       ),
       child: child,
